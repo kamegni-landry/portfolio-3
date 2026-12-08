@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Inscription - USA LOTTERY 2026</title>
+<title>Inscription - AMERICAN OPPORTUNITY TRAVEL</title>
   <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
@@ -367,7 +367,7 @@
 <body>
   <div class="header">
     <div class="header-content">
-      <div class="logo"><img class="logo-flag" src="th.webp" alt="USA flag"> USA LOTTERY 2026</div>
+      <div class="logo"><img class="logo-flag" src="th.webp" alt="USA flag"> AMERICAN OPPORTUNITY TRAVEL</div>
 
       <button class="nav-toggle" type="button" aria-label="Ouvrir le menu" onclick="toggleNav()">
         <span class="nav-toggle-lines" aria-hidden="true">
@@ -388,7 +388,7 @@
     <div class="container">
       <div class="hero-mini">
         <h1>Inscription USA LOTTERY 2026</h1>
-        <p>Remplissez le formulaire en ligne. Après validation, vous serez redirigé vers le paiement sécurisé .</p>
+        <p>Remplissez le formulaire, vérifiez vos informations sur la page suivante, puis choisissez si vous souhaitez poursuivre.</p>
       </div>
 
       <div class="card">
@@ -522,7 +522,7 @@
               <div class="form-grid">
                 <div class="form-group">
                   <label>Photo du candidat </label>
-                  <input type="file" name="documentId" accept="image/*,application/pdf" required />
+                  <input type="file" name="documentId" accept="image/*" required />
                 </div>
 
               </div>
@@ -533,7 +533,7 @@
             <div class="form-section">
               <label style="display:flex; align-items:flex-start; gap:10px; font-weight:700;">
                 <input type="checkbox" name="agree" required style="margin-top: 4px; accent-color:#0052cc;" />
-                <span>J'accepte les conditions d'utilisation et la politique de confidentialité</span>
+                <span>Je confirme avoir lu les conditions et comprendre que ce service est privé, non affilié au gouvernement américain, et que le paiement ne garantit ni sélection ni obtention d'un visa.</span>
               </label>
             </div>
 
@@ -563,27 +563,43 @@
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
+
     function handleSubmit(e) {
       e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const data = {};
+      for (const [key, value] of formData.entries()) {
+        if (key !== 'documentId' && typeof value === 'string') data[key] = value;
+      }
 
-      // Note: FormData contient aussi des fichiers, mais on ne les stocke pas en localStorage.
-      const formData = new FormData(e.target);
-      const data = Object.fromEntries(formData.entries());
+      const photoInput = form.querySelector('input[name="documentId"]');
+      const photo = photoInput && photoInput.files ? photoInput.files[0] : null;
 
-      // Supprime les champs fichier (pour éviter problèmes de sérialisation)
-      delete data.documentId;
-      delete data.documentProof;
+      // Keep the candidate's information only for this browser session.
+      const saveAndContinue = (photoData) => {
+        sessionStorage.setItem('lotteryReviewData', JSON.stringify(data));
+        if (photoData) sessionStorage.setItem('lotteryReviewPhoto', photoData);
+        else sessionStorage.removeItem('lotteryReviewPhoto');
+        window.location.href = 'confirmation.html';
+      };
 
-      // Tickets supprimés: au cas où le champ existe encore (ancien navigateur / cache)
-      delete data.tickets;
-
-      localStorage.setItem('lotteryData', JSON.stringify(data));
-      showToast('✓ Inscription validée! Redirection vers le paiement...');
-
-      setTimeout(() => {
-        // Redirection vers ton lien Chariow (sans calcul du montant)
-        window.location.href = 'https://gxbunsqj.mychariow.online/prd_2g68iabw';
-      }, 1200);
+      if (photo) {
+        if (!photo.type.startsWith('image/')) {
+          showToast('Veuillez choisir une image pour la photo.');
+          return;
+        }
+        if (photo.size > 5 * 1024 * 1024) {
+          showToast('La photo doit faire moins de 5 Mo.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => saveAndContinue(reader.result);
+        reader.onerror = () => showToast('Impossible de lire la photo. Réessayez.');
+        reader.readAsDataURL(photo);
+      } else {
+        saveAndContinue(null);
+      }
     }
 
 

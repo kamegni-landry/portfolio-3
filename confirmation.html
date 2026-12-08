@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vérification des informations - American Opportunity Travel</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:24px;background:#f4f6f9;color:#172033;font-family:Arial,sans-serif;line-height:1.55}
+    .wrap{max-width:820px;margin:30px auto}
+    header,.card{background:#fff;border:1px solid #e4e8ef;border-radius:16px;box-shadow:0 8px 26px rgba(20,35,60,.06)}
+    header{padding:22px;margin-bottom:18px}
+    h1{font-size:25px;color:#123c75;margin:0 0 8px}
+    h2{font-size:18px;color:#123c75;margin:0 0 16px}
+    p{margin:6px 0;color:#536174}
+    .card{padding:22px;margin-bottom:18px}
+    .profile{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+    #photo{width:140px;height:160px;object-fit:cover;border-radius:12px;border:1px solid #d8deea;background:#f3f5f8}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .item{padding:10px 12px;background:#f7f9fc;border-radius:9px;overflow-wrap:anywhere}
+    .item small{display:block;color:#65748a;font-size:11px;text-transform:uppercase;font-weight:bold;margin-bottom:3px}
+    .item strong{font-size:14px}
+    .notice{padding:14px;background:#fff8e6;border:1px solid #f1d58c;border-radius:10px;color:#694d08;font-size:13px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    button{border:0;border-radius:10px;padding:13px 18px;font-weight:bold;font-size:15px;cursor:pointer}
+    .back{background:#e9edf3;color:#253247}
+    .pay{background:#1255b5;color:#fff;flex:1}
+    .error{padding:16px;background:#fff0f0;border:1px solid #f2c4c4;border-radius:10px;color:#8b2020}
+    @media(max-width:560px){body{padding:14px}.wrap{margin:12px auto}.card,header{padding:17px}.actions{flex-direction:column}.actions button{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>AMERICAN OPPORTUNITY TRAVEL 🇺🇸</h1>
+      <p>Vérifiez attentivement les informations saisies avant de poursuivre.</p>
+    </header>
+
+    <div id="missing" class="error" hidden>
+      Aucune inscription à vérifier n'a été trouvée. Revenez au formulaire et remplissez-le à nouveau.
+    </div>
+
+    <section id="content" hidden>
+      <div class="card">
+        <h2>Photo du candidat</h2>
+        <div class="profile">
+          <img id="photo" alt="Photo fournie par le candidat">
+          <p id="photoFallback">Aucune photo n'a été jointe.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Récapitulatif de vos informations</h2>
+        <div id="details" class="grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Avant de continuer</h2>
+        <div class="notice">
+          American Opportunity Travel est un service privé et n'est pas un site officiel du gouvernement des États-Unis.
+          Les frais affichés sont ceux du service privé. Leur paiement ne garantit pas une sélection à une loterie,
+          un visa ou une entrée aux États-Unis. Vérifiez les conditions et la politique de confidentialité avant tout paiement.
+        </div>
+        <p style="margin-top:12px"><strong>Frais indiqués : 39 000 GNF</strong></p>
+        <div class="actions">
+          <button class="back" type="button" onclick="history.back()">Modifier mes informations</button>
+          <button class="pay" type="button" id="continuePayment">Continuer vers le paiement Chariow</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PAYMENT_URL = 'https://gxbunsqj.mychariow.online/prd_2g68iabw';
+    const labels = {
+      firstName:'Prénom', lastName:'Nom', birthDate:'Date de naissance',
+      nationality:'Nationalité', email:'E-mail', phone:'Téléphone',
+      country:'Pays de résidence', profession:'Profession',
+      sector:"Secteur d'activité", maritalStatus:'État civil',
+      children:"Nombre d'enfants"
+    };
+
+    try {
+      const data = JSON.parse(sessionStorage.getItem('lotteryReviewData') || 'null');
+      if (!data) {
+        document.getElementById('missing').hidden = false;
+      } else {
+        const details = document.getElementById('details');
+        Object.entries(labels).forEach(([key, label]) => {
+          if (data[key]) {
+            const box = document.createElement('div');
+            box.className = 'item';
+            const small = document.createElement('small');
+            small.textContent = label;
+            const strong = document.createElement('strong');
+            strong.textContent = data[key];
+            box.append(small, strong);
+            details.appendChild(box);
+          }
+        });
+
+        const photoData = sessionStorage.getItem('lotteryReviewPhoto');
+        if (photoData) {
+          document.getElementById('photo').src = photoData;
+          document.getElementById('photoFallback').hidden = true;
+        } else {
+          document.getElementById('photo').hidden = true;
+        }
+
+        document.getElementById('content').hidden = false;
+      }
+    } catch (err) {
+      document.getElementById('missing').hidden = false;
+    }
+
+    document.getElementById('continuePayment').addEventListener('click', () => {
+      window.location.href = PAYMENT_URL;
+    });
+  </script>
+</body>
+</html>
